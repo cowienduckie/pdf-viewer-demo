@@ -127,7 +127,20 @@ export default function Sample() {
             { value: "multiple", label: "Multiple Page View" }
           ]}
           value={viewMode}
-          onChange={(value) => setViewMode(value as ViewMode)}
+          onChange={(value) => {
+            setViewMode(value as ViewMode);
+            // When switching to multiple view, scroll to the current page
+            if (value === "multiple") {
+              setTimeout(() => {
+                const pageElement = document.querySelector(`[data-page-number="${currPage}"]`);
+                if (pageElement) {
+                  pageElement.scrollIntoView({ behavior: "smooth", block: "start" });
+                }
+              }, 100);
+            } else {
+              setCurrPage(1);
+            }
+          }}
           className="Example__container__select"
         />
         {loading ? (
@@ -166,12 +179,9 @@ export default function Sample() {
               )}
               {viewMode === "multiple" &&
                 Array.from(new Array(numPages), (_el, index) => (
-                  <Page
-                    key={`page_${index + 1}`}
-                    pageNumber={index + 1}
-                    width={800}
-                    loading={<Spin size="large" />}
-                  />
+                  <div key={`page_${index + 1}`} data-page-number={index + 1}>
+                    <Page pageNumber={index + 1} width={800} loading={<Spin size="large" />} />
+                  </div>
                 ))}
             </Document>
           </div>
